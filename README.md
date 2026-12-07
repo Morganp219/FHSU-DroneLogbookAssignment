@@ -5,6 +5,7 @@ provide a place for students and instructors to record the data instead of manua
 as spreadsheets or documents. Individual users will be able to sign in with Google and their
 records would be to them and the school.
 
+[![Unit Tests](https://github.com/Morganp219/FHSU-DroneLogbookAssignment/actions/workflows/unittest.yml/badge.svg)](https://github.com/Morganp219/FHSU-DroneLogbookAssignment/actions/workflows/unittest.yml)
 
 Built with Angular + Tailwind CSS + Angular Material (frontend), Node.js + Typescript + Express 5 (Backend), MongoDB + Mongoose (database), and Firebase Authentication.
 
