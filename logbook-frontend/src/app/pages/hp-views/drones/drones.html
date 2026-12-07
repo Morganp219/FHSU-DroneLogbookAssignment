@@ -1,0 +1,93 @@
+<section class="flex flex-col gap-4">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold">Drone Inventory</h1>
+        @if (userService.isAdmin()) {
+            <button matButton="outlined" type="button" (click)="add.emit()">+ Add Drone</button>
+        }
+    </div>
+
+    <div class="flex gap-6">
+        <mat-form-field appearance="outline" class="flex-1" subscriptSizing="dynamic">
+            <mat-label>Search</mat-label>
+            <input
+                matInput
+                type="search"
+                [(ngModel)]="search"
+                placeholder="Search manufacturer, model, or serial number"
+            />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-80" subscriptSizing="dynamic">
+            <mat-label>Assignment status</mat-label>
+            <mat-select [(value)]="assignment">
+                <mat-option value="all">All assignments</mat-option>
+                <mat-option value="assigned">Assigned</mat-option>
+                <mat-option value="unassigned">Unassigned</mat-option>
+            </mat-select>
+        </mat-form-field>
+    </div>
+
+    <app-load-status
+        [loading]="droneService.loading()"
+        [error]="droneService.loadError()"
+        label="Loading drones"
+        (retry)="droneService.loadDrones()"
+    />
+
+    <div class="overflow-x-auto border border-neutral-300">
+        <table mat-table [dataSource]="filtered()" class="w-full">
+            <ng-container matColumnDef="manufacturer">
+                <th mat-header-cell *matHeaderCellDef>Manufacturer</th>
+                <td mat-cell *matCellDef="let drone">{{ drone.manufacturer }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="model">
+                <th mat-header-cell *matHeaderCellDef>Model</th>
+                <td mat-cell *matCellDef="let drone">{{ drone.model }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="serialNumber">
+                <th mat-header-cell *matHeaderCellDef>Serial Number</th>
+                <td mat-cell *matCellDef="let drone">{{ drone.serialNumber }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="assignedUser">
+                <th mat-header-cell *matHeaderCellDef>Assigned User</th>
+                <td mat-cell *matCellDef="let drone">{{ userService.userName(drone.assignedUser) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let drone">{{ drone.status }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let drone">
+                    <button matButton type="button" (click)="$event.stopPropagation(); edit.emit(drone)">Edit</button>
+                    <button matButton type="button" (click)="$event.stopPropagation(); deleteDrone(drone)">Delete</button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns()" class="bg-neutral-200!"></tr>
+            <tr
+                mat-row
+                *matRowDef="let row; columns: columns()"
+                (click)="open.emit(row)"
+                (keydown.enter)="open.emit(row)"
+                tabindex="0"
+                class="cursor-pointer hover:bg-neutral-50"
+            ></tr>
+
+            <tr class="mat-mdc-row" *matNoDataRow>
+                <td class="mat-mdc-cell py-8 text-center text-neutral-500" [attr.colspan]="columns().length">
+                    @if (droneService.loading()) { Loading drones… }
+                    @else if (droneService.loadError()) { Drones could not be loaded }
+                    @else { No drones found }
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <p class="text-xs">{{ filtered().length }} {{ filtered().length === 1 ? 'drone' : 'drones' }}</p>
+</section>

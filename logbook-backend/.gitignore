@@ -1,0 +1,7 @@
+*.env
+node_modules
+dronelogboo-firebase-adminsdk-fbsvc-564c957919.json
+.vercel
+
+serviceaccount.json
+logs

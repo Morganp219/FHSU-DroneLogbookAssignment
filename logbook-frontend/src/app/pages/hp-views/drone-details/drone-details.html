@@ -1,0 +1,83 @@
+<section class="flex flex-col gap-6">
+    <div class="flex items-center justify-between">
+        <button matButton="outlined" type="button" (click)="back.emit()">‹ Back to Drone Inventory</button>
+        @if (userService.isAdmin() && drone(); as d) {
+            <button matButton="outlined" type="button" (click)="edit.emit(d)">Edit Drone</button>
+        }
+    </div>
+
+    @if (drone(); as d) {
+        <div class="flex flex-col gap-1">
+            <h1 class="text-3xl font-bold">Drone Details</h1>
+            <p class="text-sm">{{ d.manufacturer }} {{ d.model }} · {{ d.serialNumber }}</p>
+        </div>
+
+        <mat-card appearance="outlined" class="bg-neutral-100!">
+            <mat-card-content>
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-8 p-2 md:grid-cols-4">
+                    <div><dt class="text-xs">Manufacturer</dt><dd class="font-bold">{{ d.manufacturer }}</dd></div>
+                    <div><dt class="text-xs">Model</dt><dd class="font-bold">{{ d.model }}</dd></div>
+                    <div><dt class="text-xs">Serial Number</dt><dd class="font-bold">{{ d.serialNumber }}</dd></div>
+                    <div><dt class="text-xs">Assigned User</dt><dd class="font-bold">{{ userService.userName(d.assignedUser) }}</dd></div>
+                    <div><dt class="text-xs">Status</dt><dd class="font-bold">{{ d.status }}</dd></div>
+                    <div><dt class="text-xs">Total Flights</dt><dd class="font-bold">{{ flights().length }}</dd></div>
+                    <div>
+                        <dt class="text-xs">Total Flight Hours</dt>
+                        <dd class="font-bold">{{ (totalMinutes() / 60).toFixed(2) }} hr ({{ totalMinutes() }} min)</dd>
+                    </div>
+                </dl>
+                @if (d.notes) {
+                    <div class="flex flex-col gap-2 p-2 pt-6">
+                        <span class="text-xs">Notes</span>
+                        <p class="text-sm whitespace-pre-line">{{ d.notes }}</p>
+                    </div>
+                }
+            </mat-card-content>
+        </mat-card>
+
+        <div class="flex flex-col gap-3">
+            <h2 class="text-xl font-bold">Flight history</h2>
+            <div class="overflow-x-auto border border-neutral-300">
+                <table mat-table [dataSource]="flights()" class="w-full">
+                    <ng-container matColumnDef="date">
+                        <th mat-header-cell *matHeaderCellDef>Date</th>
+                        <td mat-cell *matCellDef="let flight">{{ flight.date | date: 'mediumDate' }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="location">
+                        <th mat-header-cell *matHeaderCellDef>Location</th>
+                        <td mat-cell *matCellDef="let flight">{{ flight.location }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="duration">
+                        <th mat-header-cell *matHeaderCellDef>Duration</th>
+                        <td mat-cell *matCellDef="let flight">{{ flight.durationMinutes }} min</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="user">
+                        <th mat-header-cell *matHeaderCellDef>User</th>
+                        <td mat-cell *matCellDef="let flight">{{ userService.userName(flight.user) }}</td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="columns" class="bg-neutral-200!"></tr>
+                    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+                    <tr class="mat-mdc-row" *matNoDataRow>
+                        <td class="mat-mdc-cell py-8 text-center text-neutral-500" [attr.colspan]="columns.length">
+                            This drone has no recorded flights
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <p class="text-xs">
+                {{ flights().length }} {{ flights().length === 1 ? 'flight' : 'flights' }} · {{ totalMinutes() }} minutes total
+            </p>
+        </div>
+    } @else if (droneService.loading()) {
+        <p class="text-neutral-500" role="status">Loading drone…</p>
+    } @else if (droneService.loadError(); as message) {
+        <p class="text-red-700" role="alert">{{ message }}</p>
+    } @else {
+        <p class="text-neutral-500">This drone no longer exists.</p>
+    }
+</section>

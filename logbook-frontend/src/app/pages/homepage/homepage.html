@@ -1,0 +1,20 @@
+<section class="flex h-screen flex-col">
+    <comp-header/>
+    <section class="flex flex-1">
+        <app-dashboardmenu [(selected)]="view"/>
+        <main class="flex-1 p-6">
+            @switch (view()) {
+                @case ('dashboard') { <app-dashboard/> }
+                @case ('drones') { <app-drones (add)="openDroneForm(null)" (edit)="openDroneForm($event)" (open)="openDroneDetails($event)"/> }
+                @case ('drone-details') { <app-drone-details [droneId]="selectedDroneId()" (back)="view.set('drones')" (edit)="openDroneForm($event)"/> }
+                @case ('drone-form') { <app-drone-form [drone]="editingDrone()" (done)="closeDroneForm()"/> }
+                @case ('flights') { <app-flights (add)="openFlightForm(null)" (edit)="openFlightForm($event)"/> }
+                @case ('flight-form') { <app-flight-form [flight]="editingFlight()" (done)="closeFlightForm()"/> }
+                @case ('users') { <app-users (edit)="openUserForm($event)"/> }
+                @case ('user-form') {
+                    @if (editingUser(); as user) { <app-user-form [user]="user" (done)="closeUserForm()"/> }
+                }
+            }
+        </main>
+    </section>
+</section>

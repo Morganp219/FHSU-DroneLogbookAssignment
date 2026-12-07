@@ -1,0 +1,55 @@
+<section class="flex max-w-5xl flex-col gap-6">
+    <h1 class="text-3xl font-bold">{{ flight() ? 'Edit Flight' : 'Record Flight' }}</h1>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-2">
+        <mat-form-field appearance="outline">
+            <mat-label>Assigned Drone</mat-label>
+            <mat-select formControlName="droneId" placeholder="Select a drone">
+                @for (drone of drones(); track drone.id) {
+                    <mat-option [value]="drone.id">
+                        {{ drone.manufacturer }} {{ drone.model }} · {{ drone.serialNumber }}
+                    </mat-option>
+                } @empty {
+                    <mat-option disabled>No drones are assigned to you</mat-option>
+                }
+            </mat-select>
+            <mat-error>Choose a drone</mat-error>
+        </mat-form-field>
+
+        <div class="grid grid-cols-1 gap-x-6 md:grid-cols-2">
+            <mat-form-field appearance="outline">
+                <mat-label>Flight Date</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="date" placeholder="MM / DD / YYYY" />
+                <mat-datepicker-toggle matIconSuffix [for]="picker" />
+                <mat-datepicker #picker />
+                <mat-error>Enter a valid date</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Duration in Minutes</mat-label>
+                <input matInput type="number" min="1" step="1" formControlName="durationMinutes" placeholder="Enter minutes" />
+                <mat-error>Enter a duration of at least 1 minute</mat-error>
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Location</mat-label>
+            <input matInput formControlName="location" placeholder="Enter flight location" />
+            <mat-error>Location is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Notes (optional)</mat-label>
+            <textarea matInput formControlName="notes" rows="3" placeholder="Add notes about the flight"></textarea>
+        </mat-form-field>
+
+        @if (saveError(); as message) {
+            <p role="alert" class="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-red-800">{{ message }}</p>
+        }
+
+        <div class="flex gap-4">
+            <button matButton="filled" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save Flight' }}</button>
+            <button matButton="outlined" type="button" (click)="done.emit()">Cancel</button>
+        </div>
+    </form>
+</section>

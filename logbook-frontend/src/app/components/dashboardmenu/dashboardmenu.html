@@ -1,0 +1,12 @@
+<nav class="flex h-full w-52 flex-col gap-2 bg-neutral-100 px-4 py-8">
+    @for (link of links; track link.view) {
+        <button
+            type="button"
+            (click)="selected.set(link.view)"
+            class="rounded-md py-3 text-center text-neutral-800 hover:bg-neutral-200"
+            [class]="link.activeFor.includes(selected()) ? 'bg-neutral-300 font-bold' : ''"
+        >
+            {{ link.label }}
+        </button>
+    }
+</nav>

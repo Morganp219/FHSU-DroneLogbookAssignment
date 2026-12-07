@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>{{ creating() ? 'Create Account' : 'Sign In' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-dialog-content class="flex flex-col gap-2 max-h-none! [&>mat-form-field]:w-full">
+        <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" autocomplete="email" />
+            @if (form.controls.email.hasError('required')) {
+                <mat-error>Email is required</mat-error>
+            } @else if (form.controls.email.hasError('email')) {
+                <mat-error>Enter a valid email address</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Password</mat-label>
+            <input
+                matInput
+                type="password"
+                formControlName="password"
+                [attr.autocomplete]="creating() ? 'new-password' : 'current-password'"
+            />
+            @if (form.controls.password.hasError('required')) {
+                <mat-error>Password is required</mat-error>
+            } @else if (form.controls.password.hasError('minlength')) {
+                <mat-error>Password must be at least 6 characters</mat-error>
+            }
+        </mat-form-field>
+
+        @if (error()) {
+            <p class="text-sm text-red-600" role="alert">{{ error() }}</p>
+        }
+
+        <button matButton type="button" (click)="toggleMode()">
+            {{ creating() ? 'Already have an account? Sign in' : 'Need an account? Create one' }}
+        </button>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button matButton type="button" mat-dialog-close>Cancel</button>
+        <button matButton="filled" type="submit" [disabled]="loading()">
+            @if (loading()) {
+                Please wait…
+            } @else {
+                {{ creating() ? 'Create Account' : 'Sign In' }}
+            }
+        </button>
+    </mat-dialog-actions>
+</form>
