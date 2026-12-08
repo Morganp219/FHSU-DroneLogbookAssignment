@@ -34,9 +34,17 @@
             <ng-container matColumnDef="actions">
                 <th mat-header-cell *matHeaderCellDef>Actions</th>
                 <td mat-cell *matCellDef="let user">
-                    <button matButton type="button" (click)="edit.emit(user)">Edit</button>
+                    <button matButton type="button" [attr.aria-label]="'Edit ' + user.name" (click)="edit.emit(user)">Edit</button>
                     @if (user.id !== userService.currentUser()) {
-                        <button matButton type="button" (click)="deleteUser(user)">Delete</button>
+                        <button
+                            matButton
+                            type="button"
+                            [attr.aria-label]="'Delete ' + user.name"
+                            [disabled]="deletingIds().has(user.id)"
+                            (click)="deleteUser(user)"
+                        >
+                            {{ deletingIds().has(user.id) ? 'Deleting…' : 'Delete' }}
+                        </button>
                     }
                 </td>
             </ng-container>
