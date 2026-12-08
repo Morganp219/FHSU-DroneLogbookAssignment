@@ -2,7 +2,7 @@
 node_modules
 dronelogboo-firebase-adminsdk-fbsvc-564c957919.json
 .vercel
-
+.DS_Store
 serviceaccount.json
 logs
 __MACOSX
